@@ -56,12 +56,14 @@ These are passed into the product-specific release scripts and used to calculate
 
 ### 2.1. thyris-sz (service)
 
-- **Official artifact(s)** (current stage):
+- **Official artifacts**
   - Git tag: `thyris-sz-vX.Y.Z`
-  - GitHub Release (optional, if created manually later) + auto-generated source archives
-  - Built binary: `thyris-sz` (produced by the release script)
+  - GitHub Release with `thyris-sz-X.Y.Z.zip` and GitHub-generated source archives
+  - [Docker Hub image](https://hub.docker.com/r/thyrisai/safezone/tags) tagged `thyrisai/safezone:X.Y.Z`, available from version 2.1.0 for Linux AMD64 and ARM64
 
-> Note: There is currently no Docker image build/publish wired into the release workflow. This can be added later (e.g., pushing to GHCR, ECR, or another registry).
+The release workflow builds the `thyris-sz` binary as a build check. The
+Docker Hub image is published separately from the same Git revision as the
+GitHub Release.
 
 ### 2.2. tszclient-go (Go SDK)
 
@@ -307,7 +309,7 @@ After deleting the Release and tag, you can re-run the release workflow for that
 
 - Each product has its own version stream and tags.
 - The **official artifacts** are:
-  - **thyris-sz**: Git tag + source; binary currently built but not attached by default.
+  - **thyris-sz** — Git tag, GitHub Release with the core source ZIP, and versioned Docker Hub image.
   - **tszclient-go**: Go module `github.com/thyrisAI/safe-zone/pkg/tszclient-go`, plus `tszclient-go-X.Y.Z.zip` (SDK + Go example) on GitHub Releases.
   - **tszclient-py**: PyPI package `tszclient-py`, plus `tszclient-py-X.Y.Z.zip` (SDK + Python example) on GitHub Releases.
 - GitHub’s auto-generated source archives always contain the full monorepo; SDK-only zips are explicitly packaged and attached by the workflow.

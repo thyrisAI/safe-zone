@@ -278,6 +278,53 @@ safe_text = result.get("redacted_text", user_input)
 
 ---
 
+### Named guardrail policies
+
+A named policy stores its own deterministic rules and revision in PostgreSQL.
+Applications opt in by calling its inspection endpoint. The existing
+`/detect` endpoint and chat gateway continue to use their existing configuration.
+
+| Method | Path | Token permission |
+| --- | --- | --- |
+| GET | `/guardrail-policies` | `guardrail-policies:admin` |
+| GET, PUT | `/guardrail-policies/{name}` | `guardrail-policies:admin` |
+| POST | `/guardrail-policies/{name}/inspect` | `guardrail-policy:{name}:inspect` |
+
+The endpoints require a valid token, including when legacy authentication is disabled.
+To create a policy, send `revision: 0`. To edit or disable it, retrieve the latest
+revision and submit the full policy to the same PUT path. Concurrent changes
+return HTTP 409. The response includes the new revision.
+
+```json
+{
+  "revision": 0,
+  "enabled": true,
+  "rules": [
+    {
+      "id": "passport-value",
+      "category": "PII",
+      "stage": "both",
+      "action": "BLOCK",
+      "pattern": "\\bU[0-9]{8}\\b",
+      "min_matches": 1,
+      "enabled": true
+    }
+  ]
+}
+```
+
+Inspection accepts `{"stage":"model_input","text":"..."}` or the
+`model_output` stage. Each enabled rule applies to the configured stage or
+`both`. `min_matches` defaults to one. A `BLOCK` match takes priority over an
+`UNCERTAIN` match. `ALLOW` means no configured rule barred the text.
+The corresponding risk labels are `UNSAFE`, `UNCERTAIN`, and `SAFE`
+within the scope of the configured rules. The response includes rule IDs and
+categories without matched text. Disabled or unavailable policies respond
+with HTTP 503 and `UNCERTAIN`.
+
+These rules use regular expressions. Semantic moderation and model-based
+prompt attack classification require separate controls.
+
 ### 3.2 OpenAI-Compatible LLM Gateway (Chat Completions)
 
 TSZ can also act as an **OpenAI-compatible gateway** for chat models. This allows you to point existing OpenAI SDKs to TSZ instead of directly to OpenAI or another provider.

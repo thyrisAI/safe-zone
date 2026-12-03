@@ -81,6 +81,23 @@ func RequirePermission(permission string) func(http.Handler) http.Handler {
 	}
 }
 
+// RequireTokenPermission always authenticates the request. Named policies
+// require explicit credentials even when legacy endpoint authentication is off.
+func RequireTokenPermission(permission string, next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		principal, err := AuthenticateRequest(r)
+		if err != nil {
+			http.Error(w, "Unauthorized", http.StatusUnauthorized)
+			return
+		}
+		if !hasPermission(principal, permission) {
+			http.Error(w, "Forbidden", http.StatusForbidden)
+			return
+		}
+		next(w, r)
+	}
+}
+
 func AuthenticateRequest(r *http.Request) (*Principal, error) {
 	token, err := extractToken(r)
 	if err != nil {

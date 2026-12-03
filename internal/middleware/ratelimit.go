@@ -85,7 +85,14 @@ func RateLimit(next http.Handler) http.Handler {
 		}
 
 		key := clientRateKey(r)
-		if !allowPerMinute(key+":"+r.URL.Path, limit) {
+		path := r.URL.Path
+		if strings.HasPrefix(path, "/guardrail-policies/") || path == "/guardrail-policies" {
+			path = "/guardrail-policies"
+			if strings.HasSuffix(r.URL.Path, "/inspect") {
+				path += "/inspect"
+			}
+		}
+		if !allowPerMinute(key+":"+path, limit) {
 			http.Error(w, "Rate limit exceeded", http.StatusTooManyRequests)
 			return
 		}
@@ -96,13 +103,13 @@ func RateLimit(next http.Handler) http.Handler {
 
 func perMinuteLimitForPath(cfg RateLimitConfig, path string) int {
 	switch {
-	case path == "/detect":
+	case path == "/detect", strings.HasPrefix(path, "/guardrail-policies/") && strings.HasSuffix(path, "/inspect"):
 		return cfg.DetectPerMinute
 	case strings.HasPrefix(path, "/v1/chat/completions"):
 		return cfg.ChatPerMinute
 	case strings.HasPrefix(path, "/patterns"):
 		return cfg.PatternsPerMinute
-	case strings.HasPrefix(path, "/admin"):
+	case strings.HasPrefix(path, "/admin"), path == "/guardrail-policies", strings.HasPrefix(path, "/guardrail-policies/"):
 		return cfg.AdminPerMinute
 	default:
 		return 0

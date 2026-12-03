@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 	"thyris-sz/internal/ai"
+	"thyris-sz/internal/config"
 	"thyris-sz/internal/metrics"
 	"thyris-sz/internal/models"
 	"thyris-sz/internal/repository"
@@ -215,16 +216,18 @@ func (d *Detector) Detect(req models.DetectRequest) models.DetectResponse {
 			finalConfidence := regexScore
 			var aiScore float64
 
-			// Hybrid PII confidence: refine with AI micro-confidence
-			if p.Category == "PII" {
+			// Only send detected spans to the configured model when AI analysis is enabled.
+			source := "REGEX"
+			if p.Category == "PII" && config.AppConfig != nil && config.AppConfig.Features.SemanticAnalysisEnabled {
 				if v, err := ai.ConfidenceWithAI(value, p.Name); err == nil {
 					aiScore = v
 					finalConfidence = (regexScore + v) / 2
+					source = "HYBRID"
 				}
 			}
 
 			explanation := &models.ConfidenceExplanation{
-				Source:        "HYBRID",
+				Source:        source,
 				RegexScore:    models.Confidence(roundConfidence(regexScore)),
 				Category:      p.Category,
 				PatternActive: p.IsActive,

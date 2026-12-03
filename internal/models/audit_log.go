@@ -22,6 +22,7 @@ const (
 	AuditActionBlacklistRemoved = "blacklist_removed"
 	AuditActionGuardrailCreated = "guardrail_created"
 	AuditActionGuardrailDeleted = "guardrail_deleted"
+	AuditActionPolicySaved      = "guardrail_policy_saved"
 
 	// A guardrail switched off or on without being deleted.
 	AuditActionGuardrailEnabled  = "guardrail_enabled"

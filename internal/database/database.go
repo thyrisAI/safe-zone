@@ -39,6 +39,7 @@ func InitDB() {
 		&models.User{},
 		&models.AuditLog{},
 		&models.AnalyticsHourly{},
+		&models.GuardrailPolicy{},
 	)
 	if err != nil {
 		// Log error but don't crash. This can happen during constraint updates.

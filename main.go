@@ -193,13 +193,15 @@ func main() {
 		json.NewEncoder(w).Encode(result)
 	})))
 
+	handlers.RegisterGuardrailPolicies(mux)
+
 	// OpenAI-compatible LLM gateway (chat completions)
 	mux.Handle(
 		"POST /v1/chat/completions",
 		auth.RequirePermission("gateway:use")(http.HandlerFunc(handlers.NewOpenAIChatGateway(guardrailService))),
 	)
 
-		// GET: token OR any session (admin/viewer). Write: token OR admin session.
+	// GET: token OR any session (admin/viewer). Write: token OR admin session.
 	// See internal/middleware/rbac.go -- CLI/SDK callers (pkg/tsz-cli,
 	// pkg/tszclient-go) keep using tokens; the dashboard frontend uses
 	// sessions instead.

@@ -16,7 +16,7 @@ Before installing TSZ, the platform team must provide:
   controller;
 - reachable PostgreSQL and Redis services, with credentials supplied from
   Kubernetes Secrets rather than committed manifests;
-- a private image registry location and an immutable TSZ image tag or digest;
+- access to the [published Safe Zone image](https://hub.docker.com/r/thyrisai/safezone/tags) or an approved mirror, with a release tag or digest;
 - a Gateway and `HTTPRoute` owned by the application or gateway team; and
 - an approved certificate issuer if Envoy-to-TSZ TLS/mTLS is required.
 
@@ -46,8 +46,8 @@ components are opt-in and the existing API-only behavior remains the default:
 helm upgrade --install thyris-sz deployment/helm/thyris-sz \
   --namespace tsz-system \
   --create-namespace \
-  --set image.repository=ghcr.io/thyrisai/thyris-sz \
-  --set image.tag=REPLACE_WITH_RELEASE_TAG \
+  --set image.repository=docker.io/thyrisai/safezone \
+  --set-string image.tag=2.1.1 \
   --set envoyGateway.enabled=true \
   --set envoyGateway.mode=native
 ```

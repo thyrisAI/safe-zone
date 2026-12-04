@@ -1,8 +1,20 @@
 # TSZ (Thyris Safe Zone)
 
+[![Docker Hub](https://img.shields.io/badge/Docker_Hub-thyrisai%2Fsafezone-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/thyrisai/safezone/tags)
+
 TSZ (Thyris Safe Zone) is a PII Detection and Guardrails System engineered by **Thyris.AI**. It acts as a zero‑trust layer between your data and external systems, ensuring that sensitive information—Personal Identifiable Information (PII), secrets, and proprietary data—never leaves your secure perimeter unintentionally.
 
 TSZ provides real‑time scanning, redaction, and blocking capabilities so that you can safely integrate LLMs and third‑party APIs into your existing applications.
+
+## Docker Image
+
+The Safe Zone backend image is available for Linux AMD64 and ARM64.
+
+```bash
+docker pull thyrisai/safezone:2.1.1
+```
+
+Run the image with PostgreSQL and Redis using the [Docker Compose quick start](docs/QUICK_START.md#4-start-tsz-using-docker-compose), or follow the [Kubernetes deployment guide](docs/DEPLOYMENT.md). See the [2.1.1 release notes](https://github.com/thyrisAI/safe-zone/releases/tag/thyris-sz-v2.1.1) for what changed.
 
 ---
 

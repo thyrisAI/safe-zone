@@ -5,7 +5,10 @@ released versions follow the GitHub release publication date. Component-only
 SDK and CLI tags are mentioned under the Safe Zone release that introduced
 them, rather than being treated as product releases.
 
-## Unreleased
+## 2.1.1 - 2026-12-03
+
+- Published the Safe Zone backend image as `thyrisai/safezone:2.1.1` for
+  Linux AMD64 and ARM64. [Docker Hub](https://hub.docker.com/r/thyrisai/safezone/tags)
 
 ### Dashboard authentication, roles and audit
 

@@ -120,13 +120,18 @@ For a local test run, the defaults are usually sufficient. For production, you s
 
 ## 4. Start TSZ Using Docker Compose
 
-From the repository root:
+From the repository root, run the published Safe Zone image with the
+PostgreSQL and Redis services defined in the repository's Compose file.
 
 ```bash
-docker compose -f deployment/docker/docker-compose.yml up --build -d
+docker compose -f deployment/docker/docker-compose.yml -f - up --pull always --no-build -d <<'YAML'
+services:
+  api:
+    image: thyrisai/safezone:2.1.1
+YAML
 ```
 
-If you are using Docker Compose v2, you can run:
+To build and run the backend from your local checkout, use the Compose file on its own.
 
 ```bash
 docker compose -f deployment/docker/docker-compose.yml up --build -d
@@ -144,8 +149,8 @@ For Kubernetes instead of Docker Compose:
 helm upgrade --install thyris-sz deployment/helm/thyris-sz \
   --namespace thyris-sz \
   --create-namespace \
-  --set image.repository=ghcr.io/thyrisai/thyris-sz \
-  --set image.tag=0.1.0
+  --set image.repository=docker.io/thyrisai/safezone \
+  --set-string image.tag=2.1.1
 ```
 
 See `docs/DEPLOYMENT.md` for production-style values, external PostgreSQL and

@@ -3,7 +3,7 @@
 This guide covers Kubernetes deployment with the Helm chart under
 `deployment/helm/thyris-sz`.
 
-For local Docker Compose setup, see `docs/QUICK_START.md`.
+For local Docker Compose setup, see the [quick start](QUICK_START.md#4-start-tsz-using-docker-compose).
 
 ---
 
@@ -11,22 +11,22 @@ For local Docker Compose setup, see `docs/QUICK_START.md`.
 
 - Kubernetes 1.23+
 - Helm 3
-- A container image for the API, built with `deployment/docker/Dockerfile`
+- Access to [the published Safe Zone image on Docker Hub](https://hub.docker.com/r/thyrisai/safezone/tags) or a mirror of that image
 - Optional: existing PostgreSQL and Redis services for production
 
 ---
 
-## Build and Push the API Image
+## Published Safe Zone Image
 
-Build the image from the repository root:
+The Helm examples use the public release image for Linux AMD64 and ARM64.
 
 ```bash
-docker build -f deployment/docker/Dockerfile -t ghcr.io/thyrisai/thyris-sz:0.1.0 .
-docker push ghcr.io/thyrisai/thyris-sz:0.1.0
+docker pull thyrisai/safezone:2.1.1
 ```
 
-For local clusters such as kind or minikube, load or build the image into the
-cluster runtime instead of pushing to a registry.
+The chart pulls the image directly. If your cluster uses a registry mirror,
+set `image.repository` to the mirrored repository and keep the selected
+release tag in `image.tag`.
 
 ---
 
@@ -39,8 +39,8 @@ POC and single-cluster evaluation environments.
 helm upgrade --install thyris-sz deployment/helm/thyris-sz \
   --namespace thyris-sz \
   --create-namespace \
-  --set image.repository=ghcr.io/thyrisai/thyris-sz \
-  --set image.tag=0.1.0 \
+  --set image.repository=docker.io/thyrisai/safezone \
+  --set-string image.tag=2.1.1 \
   --set secrets.aiApiKey=ollama \
   --set secrets.adminApiKey=change-me-in-production
 ```
@@ -92,8 +92,8 @@ Install:
 helm upgrade --install thyris-sz deployment/helm/thyris-sz \
   --namespace thyris-sz \
   --create-namespace \
-  --set image.repository=ghcr.io/thyrisai/thyris-sz \
-  --set image.tag=0.1.0 \
+  --set image.repository=docker.io/thyrisai/safezone \
+  --set-string image.tag=2.1.1 \
   --set postgresql.enabled=false \
   --set redis.enabled=false \
   --set secrets.create=false \
@@ -123,8 +123,8 @@ kubectl apply -f config/crd/bases/security.thyris.ai_tszguardrailpolicies.yaml
 helm upgrade --install thyris-sz deployment/helm/thyris-sz \
   --namespace tsz-system \
   --create-namespace \
-  --set image.repository=ghcr.io/thyrisai/thyris-sz \
-  --set image.tag=0.1.0 \
+  --set image.repository=docker.io/thyrisai/safezone \
+  --set-string image.tag=2.1.1 \
   --set envoyGateway.enabled=true \
   --set envoyGateway.mode=native
 ```
@@ -152,8 +152,8 @@ Override values in `deployment/helm/thyris-sz/values.yaml` or pass them with
 replicaCount: 2
 
 image:
-  repository: ghcr.io/thyrisai/thyris-sz
-  tag: 0.1.0
+  repository: docker.io/thyrisai/safezone
+  tag: "2.1.1"
 
 config:
   appMode: PROD

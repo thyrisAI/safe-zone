@@ -133,10 +133,10 @@ and commercial F5 products. They are not interchangeable support targets.
 NGINX Gateway Fabric 2.7 documents an experimental `PayloadProcessor` whose
 ordered `ExtProcess` entry calls an external payload service and whose inherited
 policy targets a Gateway or HTTPRoute. The official
-[PayloadProcessor example](https://docs.nginx.com/nginx-gateway-fabric/how-to/f5-ai-guardrails/)
+[PayloadProcessor example](https://github.com/nginx/nginx-gateway-fabric/blob/v2.7.0/examples/guardrails/README.md)
 shows request content being blocked before the LLM and response content being
 withheld before the client. The
-[API reference](https://docs.nginx.com/nginx-gateway-fabric/reference/api/)
+[PayloadProcessor API definition](https://github.com/nginx/nginx-gateway-fabric/blob/v2.7.0/apis/v1alpha1/payloadprocessor_types.go)
 states that request and response payloads are processed in order.
 
 This surface merits a small protocol probe before a custom NGINX module or
@@ -144,7 +144,7 @@ snippet is considered. The API is explicitly experimental and the published
 integration targets F5 AI Guardrails. TSZ must first prove protocol ownership,
 request and response masking, deterministic fail-open/closed behavior,
 authentication to the processor, limits, and safe metadata. NGINX
-[Snippets](https://docs.nginx.com/nginx-gateway-fabric/traffic-management/snippets/)
+[Snippets](https://github.com/nginx/nginx-gateway-fabric/blob/v2.7.0/examples/snippets/README.md)
 are disabled by default and can expose TLS material or destabilize generated
 configuration; they are not an acceptable default BYG integration mechanism.
 
